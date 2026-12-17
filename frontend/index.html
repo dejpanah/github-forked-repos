@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Forked Repositories - @dejpanah</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0d1117;
+            --bg-elevated: #161b22;
+            --bg-hover: #1f2428;
+            --border: #30363d;
+            --text: #e6edf3;
+            --text-muted: #8b949e;
+            --accent: #58a6ff;
+            --accent-hover: #79b8ff;
+            --success: #3fb950;
+            --danger: #f85149;
+            --warning: #d29922;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 32px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+        }
+
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .username {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-value.accent { color: var(--accent); }
+        .stat-value.success { color: var(--success); }
+        .stat-value.warning { color: var(--warning); }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+        }
+
+        .search-box input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            width: 18px;
+            height: 18px;
+        }
+
+        .filter-select {
+            padding: 12px 16px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .repo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 16px;
+        }
+
+        .repo-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .repo-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: var(--card-shadow);
+        }
+
+        .repo-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .repo-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-decoration: none;
+            word-break: break-word;
+        }
+
+        .repo-name:hover {
+            text-decoration: underline;
+        }
+
+        .repo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(88, 166, 255, 0.15);
+            border: 1px solid rgba(88, 166, 255, 0.3);
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .repo-description {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            flex: 1;
+            line-height: 1.5;
+        }
+
+        .repo-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .meta-item svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .meta-item .value {
+            color: var(--text);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .repo-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+        }
+
+        .original-repo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .original-repo a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .original-repo a:hover {
+            text-decoration: underline;
+        }
+
+        .updated-date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .languages-section {
+            margin-top: 32px;
+            padding: 20px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+
+        .languages-section h2 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            font-weight: 600;
+        }
+
+        .languages-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .language-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .language-tag .count {
+            background: var(--accent);
+            color: var(--bg);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 14px 20px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            border-color: var(--danger);
+        }
+
+        @media (max-width: 640px) {
+            .container { padding: 16px; }
+            header { flex-direction: column; align-items: flex-start; }
+            .repo-grid { grid-template-columns: 1fr; }
+            .controls { flex-direction: column; }
+            .search-box { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <img id="userAvatar" class="avatar" alt="User avatar">
+                <div>
+                    <h1>Forked Repositories</h1>
+                    <div class="username">@<span id="username">dejpanah</span></div>
+                </div>
+            </div>
+        </header>
+
+        <div id="stats" class="stats-grid" style="display: none;"></div>
+
+        <div class="controls">
+            <div class="search-box">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" placeholder="Search forked repos by name or description...">
+            </div>
+            <select id="languageFilter" class="filter-select">
+                <option value="">All Languages</option>
+            </select>
+            <select id="sortSelect" class="filter-select">
+                <option value="updated">Sort: Recently Updated</option>
+                <option value="stars">Sort: Most Stars</option>
+                <option value="name">Sort: Name (A-Z)</option>
+            </select>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading forked repositories...</p>
+        </div>
+
+        <div id="repoGrid" class="repo-grid" style="display: none;"></div>
+
+        <div id="emptyState" class="empty-state" style="display: none;">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+            <p>No forked repositories found</p>
+        </div>
+
+        <div id="languagesSection" class="languages-section" style="display: none;">
+            <h2>Languages Used</h2>
+            <div id="languagesGrid" class="languages-grid"></div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast" role="alert" aria-live="polite">
+        <svg id="toastIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let allRepos = [];
+        let currentUser = 'dejpanah';
+
+        // DOM elements
+        const loadingEl = document.getElementById('loading');
+        const repoGrid = document.getElementById('repoGrid');
+        const emptyState = document.getElementById('emptyState');
+        const statsEl = document.getElementById('stats');
+        const languagesSection = document.getElementById('languagesSection');
+        const languagesGrid = document.getElementById('languagesGrid');
+        const searchInput = document.getElementById('searchInput');
+        const languageFilter = document.getElementById('languageFilter');
+        const sortSelect = document.getElementById('sortSelect');
+        const usernameEl = document.getElementById('username');
+        const userAvatar = document.getElementById('userAvatar');
+
+        async function fetchData() {
+            try {
+                showLoading(true);
+                
+                const [reposRes, statsRes] = await Promise.all([
+                    fetch(`${API_BASE}/forked-repos?username=${currentUser}`),
+                    fetch(`${API_BASE}/stats?username=${currentUser}`)
+                ]);
+
+                if (!reposRes.ok) throw new Error(await reposRes.text());
+                if (!statsRes.ok) throw new Error(await statsRes.text());
+
+                allRepos = await reposRes.json();
+                const stats = await statsRes.json();
+
+                renderStats(stats);
+                renderLanguages(stats.languages);
+                populateLanguageFilter();
+                renderRepos(allRepos);
+                
+                usernameEl.textContent = stats.username;
+                if (allRepos.length > 0) {
+                    userAvatar.src = `https://github.com/${stats.username}.png?size=96`;
+                }
+
+            } catch (error) {
+                showToast(`Error: ${error.message}`, true);
+                showEmpty();
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function showLoading(show) {
+            loadingEl.style.display = show ? 'flex' : 'none';
+            repoGrid.style.display = show ? 'none' : 'grid';
+            statsEl.style.display = show ? 'none' : 'grid';
+        }
+
+        function showEmpty() {
+            repoGrid.style.display = 'none';
+            emptyState.style.display = 'block';
+        }
+
+        function renderStats(stats) {
+            statsEl.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Forked Repos</div>
+                    <div class="stat-value accent">${stats.total_forked_repos}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Stars</div>
+                    <div class="stat-value success">${stats.total_stars.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Forks</div>
+                    <div class="stat-value warning">${stats.total_forks.toLocaleString()}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Languages</div>
+                    <div class="stat-value">${Object.keys(stats.languages).length}</div>
+                </div>
+            `;
+        }
+
+        function renderLanguages(languages) {
+            if (Object.keys(languages).length === 0) {
+                languagesSection.style.display = 'none';
+                return;
+            }
+            languagesGrid.innerHTML = Object.entries(languages)
+                .map(([lang, count]) => `
+                    <span class="language-tag">
+                        ${escapeHtml(lang)}
+                        <span class="count">${count}</span>
+                    </span>
+                `).join('');
+            languagesSection.style.display = 'block';
+        }
+
+        function populateLanguageFilter() {
+            const languages = [...new Set(allRepos.map(r => r.language).filter(Boolean))].sort();
+            languageFilter.innerHTML = '<option value="">All Languages</option>' +
+                languages.map(lang => `<option value="${escapeHtml(lang)}">${escapeHtml(lang)}</option>`).join('');
+        }
+
+        function renderRepos(repos) {
+            if (repos.length === 0) {
+                repoGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            repoGrid.style.display = 'grid';
+            emptyState.style.display = 'none';
+
+            repoGrid.innerHTML = repos.map(repo => `
+                <article class="repo-card">
+                    <div class="repo-header">
+                        <a href="${repo.html_url}" target="_blank" rel="noopener" class="repo-name">
+                            ${escapeHtml(repo.name)}
+                        </a>
+                        <span class="repo-badge">Fork</span>
+                    </div>
+                    <p class="repo-description">${escapeHtml(repo.description || 'No description provided')}</p>
+                    <div class="repo-meta">
+                        ${repo.language ? `
+                            <span class="meta-item">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                </svg>
+                                <span class="value">${escapeHtml(repo.language)}</span>
+                            </span>
+                        ` : ''}
+                        <span class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                            </svg>
+                            <span class="value">${repo.stars.toLocaleString()}</span>
+                        </span>
+                        <span class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="18" cy="18" r="3"></circle>
+                                <circle cx="6" cy="6" r="3"></circle>
+                                <path d="M13 6h3a2 2 0 0 1 2 2v7"></path>
+                                <path d="M11 18H8a2 2 0 0 1-2-2V9"></path>
+                            </svg>
+                            <span class="value">${repo.forks.toLocaleString()}</span>
+                        </span>
+                    </div>
+                    <div class="repo-footer">
+                        ${repo.original_repo ? `
+                            <div class="original-repo">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14">
+                                    <path d="M5 12h14M12 5l7 7-7 7"></path>
+                                </svg>
+                                Forked from <a href="${repo.original_repo.html_url}" target="_blank" rel="noopener">${escapeHtml(repo.original_repo.full_name)}</a>
+                            </div>
+                        ` : ''}
+                        <span class="updated-date">${formatDate(repo.updated_at)}</span>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function filterAndSortRepos() {
+            const search = searchInput.value.toLowerCase().trim();
+            const langFilter = languageFilter.value;
+            const sortBy = sortSelect.value;
+
+            let filtered = allRepos.filter(repo => {
+                const matchesSearch = !search || 
+                    repo.name.toLowerCase().includes(search) ||
+                    (repo.description || '').toLowerCase().includes(search) ||
+                    repo.full_name.toLowerCase().includes(search);
+                const matchesLang = !langFilter || repo.language === langFilter;
+                return matchesSearch && matchesLang;
+            });
+
+            switch (sortBy) {
+                case 'stars':
+                    filtered.sort((a, b) => b.stars - a.stars);
+                    break;
+                case 'name':
+                    filtered.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                case 'updated':
+                default:
+                    filtered.sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+            }
+
+            renderRepos(filtered);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast');
+            const toastIcon = document.getElementById('toastIcon');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            toast.classList.toggle('error', isError);
+            
+            if (isError) {
+                toastIcon.innerHTML = `
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                `;
+            } else {
+                toastIcon.innerHTML = `
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                `;
+            }
+
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+        }
+
+        // Event listeners
+        searchInput.addEventListener('input', filterAndSortRepos);
+        languageFilter.addEventListener('change', filterAndSortRepos);
+        sortSelect.addEventListener('change', filterAndSortRepos);
+
+        // Initialize
+        fetchData();
+    </script>
+</body>
+</html>
